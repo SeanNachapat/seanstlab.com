@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import React, { useState, useMemo, useSyncExternalStore } from "react";
 
 // Deterministic pseudo-random number generator
 function mulberry32(a: number) {
@@ -69,6 +69,7 @@ interface CellData {
   r: number;
   c: number;
   shape: ShapeType;
+  accented?: boolean;
 }
 
 interface GenerativeCascadeProps {
@@ -76,6 +77,7 @@ interface GenerativeCascadeProps {
   rows?: number;
   cellSize?: number;
   seed?: number;
+  accentColor?: string;
   className?: string;
 }
 
@@ -139,18 +141,24 @@ function renderShape(shape: ShapeType, size: number) {
 
 interface CascadeCellProps {
   initialShape: ShapeType;
+  initialAccented?: boolean;
+  accentColor?: string;
   r: number;
   c: number;
   cellSize: number;
 }
 
-function CascadeCell({ initialShape, r, c, cellSize }: CascadeCellProps) {
+function CascadeCell({
+  initialShape,
+  initialAccented = false,
+  accentColor,
+  r,
+  c,
+  cellSize,
+}: CascadeCellProps) {
   const [currentShape, setCurrentShape] = useState<ShapeType>(initialShape);
+  const [isAccented, setIsAccented] = useState<boolean>(initialAccented);
   const [isTransitioning, setIsTransitioning] = useState(false);
-
-  useEffect(() => {
-    setCurrentShape(initialShape);
-  }, [initialShape]);
 
   if (initialShape === "EMPTY" && currentShape === "EMPTY") {
     return null;
@@ -167,6 +175,9 @@ function CascadeCell({ initialShape, r, c, cellSize }: CascadeCellProps) {
     // Smooth 1.4s total fade cycle: fade out over 600ms, then fade back in over 800ms
     setTimeout(() => {
       setCurrentShape(nextShape);
+      if (accentColor) {
+        setIsAccented((prev) => !prev);
+      }
       setIsTransitioning(false);
     }, 600);
   };
@@ -176,6 +187,9 @@ function CascadeCell({ initialShape, r, c, cellSize }: CascadeCellProps) {
       transform={`translate(${c * cellSize}, ${r * cellSize})`}
       onMouseEnter={handleMouseEnter}
       className="cursor-pointer group"
+      style={{
+        color: isAccented && accentColor ? accentColor : undefined,
+      }}
     >
       {/* Invisible interactive hit boundary for smooth hovering */}
       <rect x={0} y={0} width={cellSize} height={cellSize} fill="transparent" />
@@ -185,7 +199,7 @@ function CascadeCell({ initialShape, r, c, cellSize }: CascadeCellProps) {
         style={{
           transformBox: "fill-box",
           transformOrigin: "center",
-          transitionProperty: "opacity, transform",
+          transitionProperty: "opacity, transform, color",
           transitionDuration: isTransitioning ? "600ms" : "800ms",
           opacity: isTransitioning ? 0 : 1,
           transform: isTransitioning ? "scale(0.5) rotate(20deg)" : "scale(1) rotate(0deg)",
@@ -202,6 +216,7 @@ export default function GenerativeCascade({
   rows = 16,
   cellSize = 38,
   seed: propSeed,
+  accentColor,
   className = "",
 }: GenerativeCascadeProps) {
   // Safe hydration seed: renders deterministic seed during SSR, then synchronizes on client
@@ -284,10 +299,12 @@ export default function GenerativeCascade({
         }
 
         const shapeIndex = Math.floor(rng() * pool.length);
+        const accented = rng() < 0.28;
         cells.push({
           r,
           c,
           shape: pool[shapeIndex],
+          accented,
         });
       }
     }
@@ -299,7 +316,7 @@ export default function GenerativeCascade({
   const svgHeight = rows * cellSize;
 
   return (
-    <div className={`relative select-none text-foreground ${className}`}>
+    <div className={`relative select-none ${className}`}>
       <svg
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
         className="w-full h-auto block"
@@ -310,6 +327,8 @@ export default function GenerativeCascade({
           <CascadeCell
             key={`${cell.r}-${cell.c}-${currentSeed}`}
             initialShape={cell.shape}
+            initialAccented={cell.accented}
+            accentColor={accentColor}
             r={cell.r}
             c={cell.c}
             cellSize={cellSize}

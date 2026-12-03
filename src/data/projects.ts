@@ -64,10 +64,10 @@ export const projects: Project[] = [
             "Web Application for Shrimp Farmers integrated with MongoDB database, image classification and disease prediction. Includes real-time water quality monitoring, inventory tracking, and data visualization for pond cycles.",
         tags: ["React", "NEXT.js", "MongoDB", "GeminiAPI"],
         link: "https://github.com/SeanNachapat/go-shrimp",
-        image: "/GoShrimp.png",
+        image: "/Goshrimp.png",
         year: "2025",
         photos: [
-            "/GoShrimp.png",
+            "/Goshrimp.png",
         ],
     },
     {

@@ -46,7 +46,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   return (
-    <main className="min-h-screen flex flex-col p-8 font-mono items-center bg-white text-foreground">
+    <main className="min-h-screen flex flex-col p-8 font-swiss items-center bg-white text-foreground">
       <article className="max-w-3xl w-full lg:mt-20 mt-10">
         <div className="mb-8">
           <Link
@@ -56,7 +56,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             ← all blogs
           </Link>
           
-          <h1 className="font-pixel font-bold text-3xl sm:text-4xl tracking-tight text-foreground mt-2">
+          <h1 className="font-swiss font-bold text-3xl sm:text-4xl tracking-tight text-foreground mt-2">
             {post.title}
           </h1>
 
@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_ol]:mb-4
             [&_a]:underline [&_a]:underline-offset-2 [&_a]:text-foreground [&_a]:font-medium hover:[&_a]:text-muted
             [&_blockquote]:border-l-2 [&_blockquote]:border-foreground/40 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted
-            [&_code]:bg-muted/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_code]:font-mono
+            [&_code]:bg-muted/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_code]:font-swiss
             [&_pre]:bg-card [&_pre]:border [&_pre]:border-border [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:mb-6
             [&_pre_code]:bg-transparent [&_pre_code]:p-0
             [&_img]:rounded-lg [&_img]:border [&_img]:border-border [&_img]:my-6 [&_img]:w-full"

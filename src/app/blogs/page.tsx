@@ -11,7 +11,7 @@ export default function BlogCollectionPage() {
   const posts = getAllBlogPosts();
 
   return (
-    <main className="min-h-screen flex flex-col p-8 font-mono items-center bg-white">
+    <main className="min-h-screen flex flex-col p-8 font-swiss items-center bg-white">
       <div className="max-w-3xl w-full lg:mt-20 mt-10">
         <div className="mb-8">
           <Link
@@ -20,7 +20,7 @@ export default function BlogCollectionPage() {
           >
             ← back
           </Link>
-          <h1 className="font-pixel font-bold text-4xl sm:text-3xl tracking-tight text-foreground">
+          <h1 className="font-swiss font-bold text-4xl sm:text-3xl tracking-tight text-foreground">
             Blog &amp; Writings
           </h1>
           <p className="text-xs text-muted mt-1">

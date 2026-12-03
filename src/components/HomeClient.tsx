@@ -1,394 +1,656 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import DucksyLink from "@/components/DucksyLink";
 import GenerativeCascade from "@/components/GenerativeCascade";
-import {
-  projects,
-  reels,
-} from "@/data";
+import MorphingGreeting from "@/components/MorphingGreeting";
+import PixelatedPortrait from "@/components/PixelatedPortrait";
+import { projects, publications, reels } from "@/data";
 import type { BlogPostItem } from "@/lib/blogs";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronDown,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+  Play,
+  Youtube,
+} from "lucide-react";
 
-const INITIAL_ITEMS = 5;
+const LAB_ACCENT = "#0A0A0A";
+const ABOUT_PREVIEW_COUNT = 3;
+
+type ActiveTab = "about" | "projects" | "reels";
+
+const FOCUS_AREAS = [
+  "HUMAN-AI INTERACTION",
+  "AGENTIC SYSTEMS",
+  "EDGE & MULTIMODAL AI",
+];
+
+const NEWS_ITEMS = [
+  {
+    date: "May 2026",
+    text: "Joined Google Developer Group (GDG) Bangkok as Content Creator.",
+    href: "https://gdgbangkok.dev/",
+  },
+  {
+    date: "Feb 2026",
+    text: "Built Ducksy (MCP desktop AI companion) at Gemini 3 Hackathon & named Google Student Ambassador.",
+    href: "https://ducksy-gemini-3-hackathon-2026-duck.vercel.app/",
+  },
+  {
+    date: "Aug 2025",
+    text: "Served as Lead Teaching Assistant for KMITL Computer Science Pre-Degree & CS PROF DEV programs.",
+  },
+];
+
+const TAB_ITEMS: Array<{ id: ActiveTab; label: string }> = [
+  { id: "about", label: "ABOUT" },
+  { id: "projects", label: "PROJECTS" },
+  { id: "reels", label: "REELS" },
+];
 
 interface HomeClientProps {
   blogs: BlogPostItem[];
 }
 
 export default function HomeClient({ blogs }: HomeClientProps) {
-  const [tldr, setTldr] = useState(true);
-  const [visibleProjects, setVisibleProjects] = useState(INITIAL_ITEMS);
-  const [visibleReels, setVisibleReels] = useState(INITIAL_ITEMS);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("about");
+  const [newsOpen, setNewsOpen] = useState(false);
+
+  const selectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const themeVars = {
+    "--background": "#FFFFFF",
+    "--foreground": "#0A0A0A",
+    "--card": "#F6F6F6",
+    "--border": "#E5E5E5",
+    "--muted": "#666666",
+    "--lab-accent": LAB_ACCENT,
+  } as CSSProperties;
 
   return (
-    <main className="relative min-h-screen flex flex-col p-8 font-mono overflow-x-clip">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-        <div className="max-w-xl relative z-10">
-          <h1 className="font-pixel font-bold text-4xl sm:text-3xl tracking-tight text-foreground">
-            @Seanst._
-          </h1>
-
-          {/* Biography */}
-          <div className="flex flex-col gap-4 justify-between mt-4">
-            <div className="flex flex-row items-center justify-between">
-              <p className="font-semibold text-foreground font-sans">Biography</p>
-              <button
-                type="button"
-                onClick={() => setTldr((prev) => !prev)}
-                className={`text-sm cursor-pointer select-none transition-all duration-200 ${
-                  tldr
-                    ? "text-muted hover:text-foreground underline underline-offset-4"
-                    : "line-through text-muted/60 hover:text-foreground"
-                }`}
-                title="Toggle TL;DR summary"
-              >
-                TL;DR
-              </button>
+    <div
+      style={themeVars}
+      className="relative min-h-screen bg-background text-foreground font-swiss overflow-x-clip"
+    >
+      <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-14 xl:px-20 flex flex-col lg:flex-row gap-10 lg:gap-20 xl:gap-28">
+        {/* Left Sticky Sidebar */}
+        <aside className="relative z-10 w-full lg:w-[250px] xl:w-[275px] shrink-0 lg:sticky lg:top-0 lg:h-dvh flex flex-col justify-between pt-8 lg:py-14">
+          <div>
+            {/* Identity */}
+            <div className="mb-5">
+              <div className="flex items-baseline justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => selectTab("about")}
+                  className="text-xl sm:text-[22px] font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity cursor-pointer text-left"
+                >
+                  Nachapat Iamphuang
+                </button>
+              </div>
             </div>
 
-            <hr />
+            {/* Portrait + Mobile Nav Row */}
+            <div className="flex flex-row lg:flex-col items-center lg:items-stretch gap-5 lg:gap-0">
+              <PixelatedPortrait
+                src="/portrait.png"
+                alt="Nachapat 'Sean' Iamphuang"
+                minBlocks={190}
+                durationMs={620}
+                className="w-40 sm:w-42 lg:w-full aspect-[4/5] shrink-0"
+              />
 
-            <div className="text-sm leading-relaxed text-foreground/90">
-              {tldr ? (
-                <div className="space-y-3 animate-fadeIn">
-                  <p>
-                    I&apos;m Sean, a passionate developer, and a machine learning enthusiast. 
-                    Currently, a 2nd year Computer Science student, researcher, and Teaching Assistance at KMITL.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4 animate-fadeIn">
-                  <p>
-                    The internet, and a messy desk full of loose wires, taught me I could build anything.
-                  </p>
+              {/* Mobile Navigation */}
+              <nav
+                aria-label="Primary Navigation"
+                className="flex flex-col gap-2 lg:hidden font-swiss text-[11px] tracking-[0.15em] uppercase"
+              >
+                {TAB_ITEMS.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectTab(item.id)}
+                      className={`transition-colors text-left cursor-pointer w-fit ${
+                        isActive
+                          ? "text-foreground font-bold"
+                          : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+                <Link
+                  href="/blogs"
+                  className="text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5 w-fit"
+                >
+                  <span>BLOG</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+                <Link
+                  href="/cv"
+                  className="text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5 w-fit"
+                >
+                  <span>CV</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+              </nav>
+            </div>
 
-                  <p>
-                    Long before I wrote my first line of Python, I spent my childhood obsessed with what was happening on the creative side of the screen. In high school, I wasn&apos;t just gaming; I was editing highlight videos for my friends and losing sleep over keyframes. I loved visual rhythm, precise sound design, and the raw energy of fast-paced storytelling.
-                  </p>
+            {/* Desktop Vertical Navigation */}
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden lg:flex flex-col gap-2.5 mt-10 font-swiss text-[11px] tracking-[0.16em] uppercase"
+            >
+              {TAB_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectTab(item.id)}
+                    className={`transition-colors text-left w-fit cursor-pointer ${
+                      isActive
+                        ? "text-foreground font-bold"
+                        : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+              <Link
+                href="/blogs"
+                className="text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5 w-fit"
+              >
+                <span>BLOG</span>
+              </Link>
+              <Link
+                href="/cv"
+                className="text-muted hover:text-foreground transition-colors inline-flex items-center gap-1.5 w-fit"
+              >
+                <span>CV</span>
+              </Link>
+            </nav>
+          </div>
 
-                  <p>
-                    At the time, my backup plan was completely creative: if I didn&apos;t get accepted into Computer Science, I was going all in on media. I dreamed of becoming a graphic designer, making custom vector art in Illustrator, editing commercial videos, or even directing movies.
-                  </p>
+          {/* Sidebar Bottom: Socials & Copyright */}
+          <div className="hidden lg:flex flex-col items-start gap-2.5 pt-6 border-t border-border/80">
+            <div className="flex items-center gap-4 text-muted">
+              <a
+                href="https://www.linkedin.com/in/nachapati/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                className="hover:text-foreground transition-colors"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a
+                href="https://github.com/SeanNachapat"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="hover:text-foreground transition-colors"
+              >
+                <Github className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.instagram.com/seanst._"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="hover:text-foreground transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.youtube.com/@seanst"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="hover:text-foreground transition-colors"
+              >
+                <Youtube className="w-4 h-4" />
+              </a>
+              <a
+                href="mailto:sean@seanstlab.com"
+                aria-label="Email"
+                className="hover:text-foreground transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="font-swiss text-[10px] tracking-[0.06em] text-muted/85">
+              © 2026 NACHAPAT IAMPHUANG
+            </p>
+          </div>
+        </aside>
 
-                  <div className="flex justify-center items-center gap-3">
-                    <img
-                      src="/randomChild.jpg"
-                      alt="Early creative and tinkering days"
-                      className="hover:scale-105 transition-transform duration-300 rounded-lg border border-border bg-card object-cover w-1/2 aspect-square"
-                    />
-                    <img
-                      src="/portrait.png"
-                      alt="Graphic portrait illustration"
-                      className="hover:scale-105 transition-transform duration-300 rounded-lg border border-border bg-card object-contain h-1/4 w-1/4"
+        {/* Main Content Column */}
+        <main className="relative z-10 flex-1 min-w-0 pb-16 lg:py-14 space-y-12">
+          {activeTab === "about" && (
+            <div className="space-y-12 animate-fadeIn">
+              {/* Hero & Bio */}
+              <section id="about">
+                <div className="flex items-start justify-between gap-6">
+                  <h1 className="text-2xl sm:text-3xl xl:text-[2.1rem] leading-[1.28] font-semibold tracking-[-0.02em] text-foreground max-w-3xl">
+                    <MorphingGreeting />, I&apos;m Sean.{" "}
+                    <span className="font-normal text-muted/75">
+                      A CS student &amp; builder designing AI systems and
+                      creative tools.
+                    </span>
+                  </h1>
+
+                  <div
+                    className="shrink-0 w-14 sm:w-20 pt-0.5 text-foreground"
+                  >
+                    <GenerativeCascade
+                      columns={5}
+                      rows={4}
+                      cellSize={20}
+                      seed={Math.ceil(Math.random() * 70921)}
+                      className="w-full"
                     />
                   </div>
+                </div>
 
+                {/* Bio Copy */}
+                <div className="mt-7 text-[15px] sm:text-base leading-[1.7] text-foreground/90 max-w-4xl space-y-4">
                   <p>
-                    Fortunately, my first choice worked out. I was accepted to study Computer Science at the School of Science at{" "}
+                    I&apos;m a 2nd-year Computer Science student, researcher,
+                    and Lead Teaching Assistant at{" "}
                     <a
                       href="https://www.kmitl.ac.th/"
                       target="_blank"
                       rel="noreferrer"
-                      className="underline underline-offset-2 text-foreground font-medium hover:text-muted transition-colors"
+                      className="underline decoration-foreground/35 underline-offset-4 font-medium text-foreground hover:decoration-[var(--lab-accent)] transition-colors inline-flex items-center align-middle gap-1 pb-1"
                     >
-                      King Mongkut&apos;s Institute of Technology Ladkrabang
-                    </a>{" "}
-                    (KMITL).
-                  </p>
-
-                  <p>
-                    University gave me the formal foundation: Java, Python, algorithms, and systems design. But I quickly realized that true learning happens outside the lecture hall, through the same self-taught curiosity that drove my editing days.
-                  </p>
-
-                  <p>
-                    During my freshman year, I got my hands on a secondhand Lenovo ThinkCentre mini PC and turned my room into a tiny server rack. I set up Ubuntu Server, Proxmox, Docker containers, and Cloudflare tunnels to host my own internal services. From there, I branched into physical computing: ESP32 microcontrollers, Raspberry Pis, and Waveshare E-ink displays.
-                  </p>
-
-                  <p>
-                    I loved the tactility of hardware. Watching a low-power E-ink screen update with live data over MQTT because of code running on my little ThinkCentre was pure magic to me.
-                  </p>
-
-                  <p>
-                    Right around the time I felt comfortable building full-stack web apps with Next.js and React, software engineering hit a massive turning point: modern Artificial Intelligence.
-                  </p>
-
-                  <p>
-                    Suddenly, computers weren&apos;t just executing rigid, deterministic logic. They could interpret messy, unstructured context. They could reason through intent.
-                  </p>
-
-                  <p>
-                    I didn&apos;t want to just play with web chatbots or wrap an API call in a shiny landing page. I wanted to understand how models route tasks, how context windows are structured, and how agentic systems actually operate in production.
-                  </p>
-
-                  <p>
-                    During the Gemini 3 Hackathon, I channeled this curiosity into building{" "}
-                    <a
-                      href="https://ducksy-gemini-3-hackathon-2026-duck.vercel.app/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-2 text-foreground font-medium hover:text-muted transition-colors"
-                    >
-                      Ducksy
+                      <img
+                        src="/kmitllogo.png"
+                        alt="KMITL Logo"
+                        width={20}
+                        height={20}
+                      />
+                      KMITL
                     </a>
-                    , an AI desktop companion built with Electron, Next.js, and the{" "}
-                    <a
-                      href="https://modelcontextprotocol.io/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline underline-offset-2 text-foreground font-medium hover:text-muted transition-colors"
-                    >
-                      Model Context Protocol
-                    </a>{" "}
-                    (MCP). Ducksy was designed to understand what you were working on, summarize live meetings, and proactively help without being prompted every five seconds. That project proved something crucial to me: the real value of machine intelligence isn&apos;t an isolated chat box; it&apos;s ambient context embedded directly into existing workflows.
-                  </p>
-
-                  <div className="relative w-full h-48 rounded-lg overflow-hidden border border-border bg-card">
-                    <Image
-                      src="/Ducksy.png"
-                      alt="Ducksy AI Companion preview"
-                      fill
-                      className="object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-
-                  <p>
-                    Soon after, I wanted to push models out of the cloud and directly onto resource-constrained hardware. At the Microsoft x AIAT AI Engineering Hackathon, our team built an Edge AI care system for elderly monitoring. We had to squeeze computer vision models onto edge devices, balancing strict privacy, minimal power draw, and low latency.
-                  </p>
-
-                  <p>
-                    Seeing an inference model run locally to detect emergencies in real time showed me that AI isn&apos;t just a hype cycle. It is practical, high-leverage infrastructure that solves physical-world problems.
-                  </p>
-
-                  <div className="flex flex-row justify-center items-center gap-3">
-                    <img
-                      src="/aiat.jpg"
-                      alt="Microsoft x AIAT AI Engineering Hackathon"
-                      className="hover:scale-105 transition-transform duration-300 rounded-lg border border-border bg-card object-contain h-1/3 w-1/3"
-                    />
-                    <img
-                      src="/aiatpt.jpg"
-                      alt="Edge AI Elderly Care System"
-                      className="hover:scale-105 transition-transform duration-300 rounded-lg border border-border bg-card object-contain h-1/3 w-1/3"
-                    />
-                  </div>
-
-                  <p>
-                    Building things is only half the fun for me. The other half is taking everything apart and showing others how it works. That&apos;s where my high school creative roots circle back.
-                  </p>
-
-                  <p>
-                    Because I spent years learning editing, pacing, and visual communication, sharing tech came naturally. I began creating developer content with{" "}
+                    , and a Content Creator at{" "}
                     <a
                       href="https://gdgbangkok.dev/"
                       target="_blank"
                       rel="noreferrer"
-                      className="underline underline-offset-2 text-foreground font-medium hover:text-muted transition-colors"
+                      className="underline decoration-foreground/35 underline-offset-4 font-medium text-foreground hover:decoration-[var(--lab-accent)] transition-colors inline-flex items-center align-middle gap-1 pb-1"
                     >
+                      <img
+                        src="/gdglogo.png"
+                        alt="GDG Logo"
+                        width={20}
+                        height={20}
+                      />
                       Google Developer Group Bangkok
                     </a>
-                    , deconstructing multi-model routing, developer tooling, and agentic workflows into digestible videos. At KMITL, I took on the role of Lead Teaching Assistant for our Computer Science Pre-Degree program, helping high school students wrap their heads around OOP and coding fundamentals.
+                    .
                   </p>
 
-                  <div className="flex flex-row justify-center items-center gap-3">
-                    <img
-                      src="/gdg.jpg"
-                      alt="Presenting at Google Developer Group Bangkok"
-                      className="hover:scale-105 transition-transform duration-300 rounded-lg border border-border bg-card object-contain h-2/3 w-2/3"
-                    />
+                  <p>
+                    I combine my background in creative media with systems
+                    engineering to research{" "}
+                    <strong className="font-semibold text-foreground">
+                      human–AI interaction, agentic systems, and edge multimodal
+                      AI
+                    </strong>{" "}
+                    — from IoT anomaly-detection pipelines and self-hosted
+                    infrastructure to ambient desktop AI companions like{" "}
+                    <DucksyLink
+                      href="https://ducksy-gemini-3-hackathon-2026-duck.vercel.app/"
+                      className="underline decoration-foreground/35 underline-offset-4 font-medium text-foreground hover:decoration-[var(--lab-accent)] transition-colors"
+                    >
+                      Ducksy
+                    </DucksyLink>
+                    .
+                  </p>
+
+                  {/* Research Focus Tags */}
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {FOCUS_AREAS.map((area) => (
+                      <span
+                        key={area}
+                        className="font-swiss text-[10px] sm:text-[11px] tracking-[0.1em] uppercase px-2.5 py-1 border border-foreground/30 text-foreground/90 bg-background rounded-md"
+                      >
+                        {area}
+                      </span>
+                    ))}
                   </div>
 
-                  <p>
-                    I&apos;ve learned to code by shipping projects, breaking home servers, reading documentation late at night, and learning from strangers on the internet who posted open-source repositories and detailed tutorials.
-                  </p>
-
-                  <p>
-                    Today, my focus is locked on where AI meets real-world software engineering: multi-agent orchestration, multimodal reasoning, and pragmatic edge deployment.
-                  </p>
-
-                  <p>
-                    I&apos;m excited to keep building, breaking things, and sharing the process out in the open.
+                  <p className="text-sm sm:text-[15px] text-foreground/80 pt-2">
+                    Outside code, I love filming, editing, and documenting
+                    builds on Instagram{" "}
+                    <a
+                      href="https://www.instagram.com/seanst._"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-foreground/35 underline-offset-4 font-medium text-foreground hover:decoration-[var(--lab-accent)] transition-colors"
+                    >
+                      @seanst._
+                    </a>
                   </p>
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Projects */}
-          <div className="flex flex-col gap-3 justify-between mt-4">
-            <p className="font-semibold text-foreground font-sans">Selected Works</p>
-            <div className="text-sm leading-relaxed text-foreground/90">
-              <div className="space-y-2 animate-fadeIn">
-                {projects.slice(0, visibleProjects).map((project) => (
-                  <div key={project.id} className="relative group">
+                {/* Expandable Updates Bar */}
+                <div className="mt-8 bg-card border border-border overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setNewsOpen((prev) => !prev)}
+                    aria-expanded={newsOpen}
+                    className="w-full px-4 py-3.5 flex items-center justify-between gap-4 text-left text-xs sm:text-sm hover:bg-foreground/[0.03] transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="font-swiss text-[11px] uppercase tracking-[0.08em] shrink-0 font-semibold text-muted">
+                        {NEWS_ITEMS[0].date}
+                      </span>
+                      <span className="text-foreground/90 truncate">
+                        {NEWS_ITEMS[0].text}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-muted shrink-0 transition-transform duration-200 ${
+                        newsOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {newsOpen && (
+                    <div className="px-4 pb-3.5 pt-2 border-t border-border space-y-2.5 text-xs sm:text-sm animate-fadeIn">
+                      {NEWS_ITEMS.slice(1).map((item) => (
+                        <div
+                          key={`${item.date}-${item.text}`}
+                          className="flex items-baseline gap-4"
+                        >
+                          <span className="font-swiss text-[11px] uppercase tracking-[0.06em] text-muted shrink-0 w-[68px]">
+                            {item.date}
+                          </span>
+                          {item.href ? (
+                            item.href.startsWith("/") ? (
+                              <Link
+                                href={item.href}
+                                className="text-foreground/85 hover:underline underline-offset-2"
+                              >
+                                {item.text}
+                              </Link>
+                            ) : (
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-foreground/85 hover:underline underline-offset-2"
+                              >
+                                {item.text}
+                              </a>
+                            )
+                          ) : (
+                            <span className="text-foreground/85">
+                              {item.text}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* 01 // Publications */}
+              <section>
+                <div className="flex items-center justify-between pb-2.5 mb-4 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <span className="font-lab-swiss text-[11px] font-bold text-muted">
+                      01
+                    </span>
+                    <h2 className="font-lab-swiss text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+                      Publications
+                    </h2>
+                  </div>
+                </div>
+
+                {publications.length === 0 ? (
+                  <div className="px-5 py-6 text-sm text-muted text-center">
+                    <p className="text-foreground/85 font-medium">
+                      No publications listed yet. <span>(Ｔ▽Ｔ)</span>
+                    </p>
+                    <p className="text-xs text-muted mt-1.5 max-w-md mx-auto leading-relaxed">
+                      Looking for undergraduate research opportunities and lab
+                      collaborations in human–AI interaction, agentic systems,
+                      and edge multimodal AI.{" "}
+                      <a
+                        href="mailto:sean@seanstlab.com"
+                        className="underline underline-offset-2 text-foreground hover:text-muted transition-colors"
+                      >
+                        Get in touch
+                      </a>{" "}
+                      or view my{" "}
+                      <Link
+                        href="/cv"
+                        className="underline underline-offset-2 text-foreground hover:text-muted transition-colors"
+                      >
+                        CV
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4 text-sm leading-relaxed text-foreground/90">
+                    {publications.map((pub) => (
+                      <article key={pub.id} className="group">
+                        <div className="flex flex-row items-baseline justify-between gap-4">
+                          <span className="text-foreground font-medium">
+                            {pub.paperUrl ? (
+                              <a
+                                href={pub.paperUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hover:underline underline-offset-2"
+                              >
+                                {pub.title}
+                              </a>
+                            ) : (
+                              pub.title
+                            )}
+                          </span>
+                          <span className="font-swiss text-xs text-muted text-right shrink-0">
+                            {pub.venue}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted mt-0.5">
+                          {pub.authors.join(", ")}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
+
+          {/* Full Selected Works View (Sidebar: PROJECTS) */}
+          {activeTab === "projects" && (
+            <section className="animate-fadeIn">
+              <div className="flex items-center justify-between pb-3 mb-8 border-b border-border">
+                <div className="flex items-center gap-3">
+                  <span className="font-swiss text-[11px] font-bold text-muted">
+                    01
+                  </span>
+                  <h1 className="font-swiss text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+                    Selected Works ({projects.length})
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectTab("about")}
+                  className="font-swiss text-[11px] uppercase tracking-[0.1em] text-muted hover:text-foreground transition-colors inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  <span>About</span>
+                </button>
+              </div>
+
+              <div className="space-y-10">
+                {projects.map((project) => (
+                  <article
+                    key={project.id}
+                    className="group flex flex-col sm:flex-row gap-6 lg:gap-8 items-start"
+                  >
                     <a
                       href={project.link}
                       target="_blank"
                       rel="noreferrer"
-                      className="group-hover:opacity-80 transition-opacity flex flex-row items-center justify-between"
+                      className="w-full sm:w-72 md:w-80 xl:w-96 aspect-[16/10] shrink-0 overflow-hidden border border-border bg-card block"
                     >
-                      <div className="">
-                        <span className="text-foreground font-medium group-hover:underline underline-offset-2">
-                          {project.title}
-                        </span>
-                        {(project.shortDescription || project.description) && (
-                          <span className="text-muted">
-                            {", "}
-                            {project.shortDescription || project.description}
-                          </span>
-                        )}
-                      </div>
-                      {project.year && (
-                        <span className="text-muted text-right">
-                          {project.year}
-                        </span>
-                      )}
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        className="w-full h-full object-cover transition-transform duration-300"
+                      />
                     </a>
-                  </div>
-                ))}
-                {visibleProjects < projects.length ? (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleProjects((prev) => prev + 5)}
-                      className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer select-none inline-block pt-1"
-                    >
-                      more..
-                    </button>
-                  </div>
-                ) : projects.length > INITIAL_ITEMS ? (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleProjects(INITIAL_ITEMS)}
-                      className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer select-none inline-block pt-1"
-                    >
-                      less..
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
 
-          {/* Reels */}
-          <div className="flex flex-col gap-3 justify-between mt-4">
-            <p className="font-semibold text-foreground font-sans">Reels</p>
-            <div className="text-sm leading-relaxed text-foreground/90">
-              <div className="space-y-2 animate-fadeIn">
-                {reels.slice(0, visibleReels).map((reel) => (
-                  <div key={reel.id} className="relative group">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-swiss flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] uppercase tracking-[0.1em] text-muted">
+                        <span>{project.year}</span>
+                      </div>
+
+                      <h2 className="mt-1.5 text-lg font-semibold leading-snug text-foreground">
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="group-hover:underline underline-offset-4 decoration-[var(--lab-accent)]"
+                        >
+                          {project.title}
+                        </a>
+                      </h2>
+
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                        {project.description || project.shortDescription}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-swiss inline-flex items-center gap-1 text-foreground hover:text-[var(--lab-accent)] transition-colors font-medium"
+                        >
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <span>Project</span>
+                        </a>
+
+                        {project.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="font-swiss text-[10px] uppercase tracking-[0.06em] px-1.5 py-0.5 border border-border text-muted"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Full Reels View (Sidebar: REELS) */}
+          {activeTab === "reels" && (
+            <section className="animate-fadeIn">
+              <div className="flex items-center justify-between pb-3 mb-8 border-b border-border">
+                <div className="flex items-center gap-3">
+                  <span className="font-swiss text-[11px] font-bold text-muted">
+                    02
+                  </span>
+                  <h1 className="font-swiss text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+                    Reels &amp; Media ({reels.length})
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectTab("about")}
+                  className="font-swiss text-[11px] uppercase tracking-[0.1em] text-muted hover:text-foreground transition-colors inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  <span>About</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                {reels.map((reel) => {
+                  const href =
+                    reel.link ||
+                    (reel.videoId ? `https://youtu.be/${reel.videoId}` : "#");
+                  const thumb = reel.videoId
+                    ? `https://i.ytimg.com/vi/${reel.videoId}/hqdefault.jpg`
+                    : undefined;
+
+                  return (
                     <a
-                      href={reel.link || (reel.videoId ? `https://youtu.be/${reel.videoId}` : "#")}
+                      key={reel.id}
+                      href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="group-hover:opacity-80 transition-opacity flex flex-row items-center justify-between"
+                      className="group block"
                     >
-                      <div>
-                        <span className="text-foreground font-medium group-hover:underline underline-offset-2">
+                      {thumb && (
+                        <div className="relative w-full aspect-video overflow-hidden border border-border bg-card mb-2.5">
+                          <img
+                            src={thumb}
+                            alt={reel.title}
+                            className="w-full h-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-300"
+                          />
+                          <div className="absolute inset-0 bg-black/15 group-hover:bg-black/25 transition-colors flex items-center justify-center">
+                            <span className="w-8 h-8 flex items-center justify-center bg-foreground text-white transition-transform group-hover:scale-105">
+                              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="text-sm font-semibold text-foreground group-hover:underline underline-offset-2 decoration-[var(--lab-accent)] truncate">
                           {reel.title}
-                        </span>
-                        {reel.description && (
-                          <span className="text-muted">
-                            {", "}
-                            {reel.description}
+                        </h2>
+                        {reel.year && (
+                          <span className="font-swiss text-[11px] text-muted shrink-0">
+                            {reel.year}
                           </span>
                         )}
                       </div>
-                      {reel.year && (
-                        <span className="text-muted">
-                          {reel.year}
-                        </span>
+                      {reel.description && (
+                        <p className="text-xs text-muted mt-0.5 line-clamp-2">
+                          {reel.description}
+                        </p>
                       )}
                     </a>
-                  </div>
-                ))}
-                {visibleReels < reels.length ? (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleReels((prev) => prev + 5)}
-                      className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer select-none inline-block pt-1"
-                    >
-                      more..
-                    </button>
-                  </div>
-                ) : reels.length > INITIAL_ITEMS ? (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleReels(INITIAL_ITEMS)}
-                      className="text-xs text-muted hover:text-foreground transition-colors cursor-pointer select-none inline-block pt-1"
-                    >
-                      less..
-                    </button>
-                  </div>
-                ) : null}
+                  );
+                })}
               </div>
-            </div>
-          </div>
-          
-          {/* Blogs */}
-          <div className="flex flex-col gap-3 justify-between mt-4">
-            <p className="font-semibold text-foreground font-sans">Blog</p>
-            <div className="text-sm leading-relaxed text-foreground/90">
-              <div className="space-y-2 animate-fadeIn">
-                {blogs.slice(0, 5).map((blog) => (
-                  <div key={blog.id} className="relative group">
-                    <Link
-                      href={`/blogs/${blog.slug}`}
-                      className="group-hover:opacity-80 transition-opacity flex flex-row items-center justify-between"
-                    >
-                      <span className="text-foreground font-medium group-hover:underline underline-offset-2">
-                        {blog.title}
-                      </span>
-                      {(blog.year || blog.date) && (
-                        <span className="text-muted text-right">
-                          {blog.year || blog.date.slice(0, 4)}
-                        </span>
-                      )}
-                    </Link>
-                  </div>
-                ))}
-                {blogs.length > 5 && (
-                  <div>
-                    <Link
-                      href="/blogs"
-                      className="text-xs text-muted hover:text-foreground transition-colors inline-block pt-1"
-                    >
-                      more..
-                    </Link>
-                  </div>
-                )}
-                {blogs.length <= 5 && blogs.length > 0 && (
-                  <div>
-                    <Link
-                      href="/blogs"
-                      className="text-xs text-muted hover:text-foreground transition-colors inline-block pt-1"
-                    >
-                      more..
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+            </section>
+          )}
 
-          {/* Footer & Socials */}
-          <Footer />
-        </div>
-
-        {/* Generative Modular Identity Cascade */}
-        <div className="fixed bottom-0 right-0 z-0 pointer-events-none opacity-15 w-72 sm:w-96 rotate-180 flex flex-col items-end justify-end md:sticky md:top-0 md:bottom-auto md:right-auto md:z-auto md:pointer-events-auto md:opacity-100 md:w-full md:rotate-0 md:items-center md:justify-start md:-mt-8 md:mb-0 h-fit">
-          <GenerativeCascade
-            columns={9}
-            rows={15}
-            cellSize={100}
-            className="w-full md:w-2/3"
-          />
-        </div>
+          {/* Footer & Live Visitor / Time Telemetry */}
+          <div className="pt-2 border-t border-border">
+            <Footer showConnect={false} />
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
